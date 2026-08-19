@@ -9,6 +9,7 @@
 ## 文档 / Documentation
 
 - [代码规范（中文）](Code-Conventions.zh-CN) / [Code Conventions](Code-Conventions) — 为 UltraLib 贡献或消费时的代码风格与架构准则
+- [开发流程规范（中文）](Development-Workflow.zh-CN) / [Development Workflow](Development-Workflow) — 强制贡献闭环：**Issue → 分支 → 提交 → PR → Review → 合并**
 - [钩子系统（中文）](Hook-System.zh-CN) / [Hook System](Hook-System) — 核心扩展点;事件钩子与数值修改钩子
 - [工具辅助类（中文）](Utils.zh-CN) / [Utils Helper](Utils) — 最常用的 `Base/Utils` 辅助类,逐方法说明
 - [API 索引](API-Index.zh-CN) / [API Index](API-Index) *（规划中）* — 面向模组作者的完整功能 / API 索引

@@ -9,6 +9,7 @@ This wiki is the online companion to UltraLib's documentation. Content is kept i
 ## Documentation / 文档
 
 - [Code Conventions](Code-Conventions) / [代码规范（中文）](Code-Conventions.zh-CN) — style & architecture guidelines for contributing and consuming UltraLib
+- [Development Workflow](Development-Workflow) / [开发流程规范（中文）](Development-Workflow.zh-CN) — required contribution loop: **Issue → Branch → Commit → PR → Review → Merge**
 - [Hook System](Hook-System) / [钩子系统（中文）](Hook-System.zh-CN) — the core extension point; event and value-modifier hooks
 - [Utils Helper](Utils) / [工具辅助类（中文）](Utils.zh-CN) — most-used `Base/Utils` helpers, method by method
 - [API Index](API-Index) / [API 索引](API-Index.zh-CN) *(planned)* — full feature / API index for mod authors
