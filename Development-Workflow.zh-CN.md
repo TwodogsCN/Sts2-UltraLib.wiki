@@ -165,6 +165,7 @@ feat(hook): 新增充能球被动钩子 Plus_BeforeOrbPassive (Issue #12)
 - UltraLib 维护**两个**必须保持同步的在线/离线载体：
   - **GitHub Wiki**（在线、双语）——主要的人类可读文档。
   - **CHM 文档**（离线、由同一份 Markdown 编译）——面向模组作者的可分发参考。
+- **强制要求：** 每个新增的公共类型 / 方法 / 钩子 / 辅助类，其 XML 文档注释必须带**双语 `<summary>`**（一段英文描述 + 一段简体中文描述）。这是喂养双语 Wiki 与 CHM 的唯一来源，因此无需再做单独的翻译步骤。参见[代码规范 §7](Code-Conventions)。
 
 ### 10.2 什么情况需要更新文档
 
@@ -189,7 +190,7 @@ feat(hook): 新增充能球被动钩子 Plus_BeforeOrbPassive (Issue #12)
 
 ### 10.4 如何更新 CHM
 
-- CHM 由同一份 `docs/` Markdown 通过 `tools/chm/build-chm.bat` 编译（见仓库 `tools/chm/` 中的 CHM 构建 README）。
+- CHM 由同一份 `docs/` Markdown 通过 `tools/chm/build-chm.bat` 编译（见仓库 tools/chm/ 中的 CHM 构建 README）。
 - 为某个新功能更新文档后：
   1. 若该改动**新增了页面**，在 `tools/chm/build-chm.js` 的 `pages` 数组中登记。
   2. 重新构建：在 Windows 上运行 `tools/chm/build-chm.bat`（需要 Node.js + HTML Help Workshop）。
@@ -200,4 +201,5 @@ feat(hook): 新增充能球被动钩子 Plus_BeforeOrbPassive (Issue #12)
 - [ ] `docs/` 已为该改动更新（新 API/功能已文档化）。
 - [ ] Wiki 已镜像，与 `docs/` 一致。
 - [ ] CHM 已重新构建（新功能），并在 `build-chm.js` 中更新页面清单。
+- [ ] **新增功能的所有新公共类型 / 方法 / 钩子 / 辅助类都带双语 XML `<summary>`**（EN + 中文），说明用途与用法。
 - [ ] 适用的地方已做到双语（EN + 中文）。
