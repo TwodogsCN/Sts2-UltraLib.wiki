@@ -1,6 +1,6 @@
 # UltraLib 代码规范
 
-[English](CODE_CONVENTIONS.md) · [中文](CODE_CONVENTIONS.zh-CN.md)
+[English](Code Conventions) · [中文](CODE_CONVENTIONS.zh-CN.md)
 
 本文档是为 **UltraLib** 贡献代码、以及编写依赖本库的模组时的风格与架构准则。它维护在仓库的 `docs/CODE_CONVENTIONS.md`；你也可以把本页内容粘贴到项目的 Wiki 中。
 
