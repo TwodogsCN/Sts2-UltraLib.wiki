@@ -1,6 +1,6 @@
 # UltraLib Hook System
 
-[English](Hook) · [中文](Hook.zh-CN.md)
+[English](Hook-System) · [中文](Hook-System.zh-CN)
 
 The **hook system** is UltraLib's main extension point. It lets your mod react to game events (a relic is obtained, an orb is evoked, a card is returned, gold changes, a charge relic fills up, and so on) and **modify values** (gold loss/gain, charges, card effects) in a composable way.
 
@@ -70,7 +70,7 @@ Key patterns used internally:
 - `Product(initial, action)` — multiply factors across listeners.
 - `Sum(initial, action)` — add deltas across listeners.
 
-> **Modifier convention:** when you add a new modifiable value `X`, expose three hooks — `Plus_ModifyX` (pipeline), `Plus_ModifyXMultiplicative` (product), `Plus_ModifyXAddictive` (sum) — so arbitrary combinations compose. See [CODE_CONVENTIONS.md](CODE_CONVENTIONS.md).
+> **Modifier convention:** when you add a new modifiable value `X`, expose three hooks — `Plus_ModifyX` (pipeline), `Plus_ModifyXMultiplicative` (product), `Plus_ModifyXAddictive` (sum) — so arbitrary combinations compose. See [Code Conventions](Code-Conventions).
 
 ## 4. Implementing a hook listener
 
@@ -106,7 +106,7 @@ await PlusHooks.Plus_TriggerAfterRelicObtain(runState, relic, player);
 
 ## 6. Extending the hook system (adding a new hook)
 
-If UltraLib doesn't cover an event you need, add the hook following [CODE_CONVENTIONS.md](CODE_CONVENTIONS.md) §4:
+If UltraLib doesn't cover an event you need, add the hook following [Code Conventions](Code-Conventions) §4:
 
 1. Add the member to `IPlusHooks` (with a default implementation).
 2. Add a dispatcher method to `PlusHooks`.
@@ -115,4 +115,4 @@ If UltraLib doesn't cover an event you need, add the hook following [CODE_CONVEN
 
 ---
 
-See [API_INDEX.md](API_INDEX.md) for the full list of provided types, and [CODE_CONVENTIONS.md](CODE_CONVENTIONS.md) for conventions.
+See [Code Conventions](Code-Conventions) for conventions.

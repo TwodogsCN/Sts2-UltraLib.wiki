@@ -1,6 +1,6 @@
 # UltraLib 钩子系统 / Hook System
 
-[English](Hook.md) · [中文](Hook.zh-CN.md)
+[English](Hook-System) · [中文](Hook-System.zh-CN)
 
 **钩子系统（Hook System)** 是 UltraLib 最主要的扩展点。它让你的模组能够响应游戏事件(遗物获得、宝珠触发、卡牌返回、金币变化、充能遗物充满等),并能以可组合的方式**修改数值**(金币损失/获得、充能、卡牌效果等)。
 
@@ -70,7 +70,7 @@
 - `Product(initial, action)` —— 跨监听者相乘系数。
 - `Sum(initial, action)` —— 跨监听者相加增量。
 
-> **修改器约定:** 当你新增一个可修改值 `X` 时,暴露三个钩子——`Plus_ModifyX`(pipeline)、`Plus_ModifyXMultiplicative`(product)、`Plus_ModifyXAddictive`(sum),以便任意组合都能复合。参见 [CODE_CONVENTIONS.zh-CN.md](CODE_CONVENTIONS.zh-CN.md)。
+> **修改器约定:** 当你新增一个可修改值 `X` 时,暴露三个钩子——`Plus_ModifyX`(pipeline)、`Plus_ModifyXMultiplicative`(product)、`Plus_ModifyXAddictive`(sum),以便任意组合都能复合。参见 [代码规范](Code-Conventions.zh-CN)。
 
 ## 4. 实现一个钩子监听者
 
@@ -106,7 +106,7 @@ await PlusHooks.Plus_TriggerAfterRelicObtain(runState, relic, player);
 
 ## 6. 扩展钩子系统(新增一个钩子)
 
-如果 UltraLib 没有覆盖你需要的某个事件,按 [CODE_CONVENTIONS.zh-CN.md](CODE_CONVENTIONS.zh-CN.md) §4 添加:
+如果 UltraLib 没有覆盖你需要的某个事件,按 [代码规范](Code-Conventions.zh-CN) §4 添加:
 
 1. 在 `IPlusHooks` 中添加该成员(带默认实现)。
 2. 在 `PlusHooks` 中添加分发方法。
@@ -115,4 +115,4 @@ await PlusHooks.Plus_TriggerAfterRelicObtain(runState, relic, player);
 
 ---
 
-完整的提供类型列表见 [API_INDEX.zh-CN.md](API_INDEX.zh-CN.md),约定见 [CODE_CONVENTIONS.zh-CN.md](CODE_CONVENTIONS.zh-CN.md)。
+完整的提供类型列表见[代码规范](Code-Conventions.zh-CN)。

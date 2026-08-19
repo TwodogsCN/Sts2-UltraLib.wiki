@@ -1,6 +1,6 @@
 # UltraLib Utils Helper
 
-[English](Utils.md) · [中文](Utils.zh-CN.md)
+[English](Utils) · [中文](Utils.zh-CN)
 
 The **`Base/Utils`** folder contains static `*Helper` classes that wrap common StS2 operations (cards, powers, orbs, piles, discover, …) so you don't have to reimplement them or reach into private game APIs. Choose the helper that matches what you're touching.
 

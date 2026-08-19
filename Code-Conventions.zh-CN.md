@@ -1,10 +1,19 @@
 # UltraLib 代码规范
 
-[English](CODE_CONVENTIONS.md) · [中文](CODE_CONVENTIONS.zh-CN.md)
+[English](Code-Conventions) · [中文](Code-Conventions.zh-CN)
 
 本文档是为 **UltraLib** 贡献代码、以及编写依赖本库的模组时的风格与架构准则。它维护在仓库的 `docs/CODE_CONVENTIONS.md`；你也可以把本页内容粘贴到项目的 Wiki 中。
 
 以下规范是从现有代码中归纳出来的，目的是让新代码保持一致。
+
+---
+
+## Wiki / 文档链接规范（link conventions）
+
+- 每个页面顶部的**语言切换**用 `[English](页面) · [中文](页面.zh-CN)` 格式。
+- **导航链接**（侧边栏、首页索引、交叉引用）在同一行用 `/` 配对中英两种语言：
+  `- [Utils Helper](Utils) / [工具辅助类](Utils.zh-CN)`
+- 链接指向 **Wiki 页面名**（不加 `.md` 后缀，空格用连字符代替，如 `Code-Conventions`、`Hook-System`）。
 
 ---
 

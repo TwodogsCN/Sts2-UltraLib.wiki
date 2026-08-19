@@ -1,10 +1,19 @@
 # UltraLib Code Conventions
 
-[English](CODE_CONVENTIONS.md) · [中文](CODE_CONVENTIONS.zh-CN.md)
+[English](Code-Conventions) · [中文](Code-Conventions.zh-CN)
 
 This is the style and architecture guideline for contributing to **UltraLib** and for mods that consume it. It is maintained in the repository at `docs/CODE_CONVENTIONS.md`; you can paste this page into the project's Wiki.
 
 The conventions below are distilled from the existing codebase so new code stays consistent.
+
+---
+
+## Wiki / Documentation link conventions (链接规范)
+
+- **Language switcher** at the top of each page uses the `[English](Page) · [中文](Page.zh-CN)` format.
+- **Navigation links** (sidebar, home index, cross-references) pair both languages on one line with `/`:
+  `- [Utils Helper](Utils) / [工具辅助类](Utils.zh-CN)`
+- Links point to the **Wiki page name** (no `.md` suffix, hyphens for spaces, e.g. `Code-Conventions`, `Hook-System`).
 
 ---
 

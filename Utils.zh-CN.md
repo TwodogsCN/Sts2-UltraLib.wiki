@@ -1,6 +1,6 @@
 # UltraLib 工具辅助类 / Utils Helper
 
-[English](Utils.md) · [中文](Utils.zh-CN.md)
+[English](Utils) · [中文](Utils.zh-CN)
 
 **`Base/Utils`** 目录包含多个静态 `*Helper` 类,封装了常见的 StS2 操作(卡牌、能力、宝珠、牌堆、发现等),让你不必重复实现或深入游戏私有 API。按你操作的对象挑选对应的 Helper。
 
