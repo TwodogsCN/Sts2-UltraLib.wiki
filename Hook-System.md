@@ -1,6 +1,6 @@
 # UltraLib Hook System
 
-[English](Hook.md) · [中文](Hook.zh-CN.md)
+[English](Hook) · [中文](Hook.zh-CN.md)
 
 The **hook system** is UltraLib's main extension point. It lets your mod react to game events (a relic is obtained, an orb is evoked, a card is returned, gold changes, a charge relic fills up, and so on) and **modify values** (gold loss/gain, charges, card effects) in a composable way.
 
