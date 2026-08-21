@@ -71,7 +71,13 @@
 
 ## 6. 日志与错误处理
 
-- 使用库的日志器（`MainFile.Logger`）或 `Log.*` 进行诊断。**不要**在发布的代码中使用 `Console.WriteLine`。
+- **使用 Godot 原生日志** —— `GD.Print` / `GD.PrintErr` / `GD.PrintPush` 进行诊断。这会直接写入 Godot 控制台，并在游戏内可见、便于快速审查（例如 `GD.PrintErr` 会标记一条 "ERR"，在游戏 UI 里能直接看到）。**不要**在发布的代码中使用 `Console.WriteLine`。
+- **每条日志都必须以 `[UltraLib]` 标签开头**，以便过滤和归属到本模组，例如 `GD.PrintErr($"[UltraLib] ...")`。
+- **日志内容必须中英双语**，让同一行日志对中英文使用者都可读，例如：
+  ```csharp
+  GD.PrintErr($"[UltraLib] [{cardModel.Id}] 渲染出空白，请检查资源路径 / render produced blank image, check resource path");
+  GD.Print($"[UltraLib] [{cardModel.Id}] 保存成功 / save succeeded");
+  ```
 - 优先使用安全分发：可能抛异常的钩子代码应被捕获并记录日志（参见 `Plus_TriggerRelicRightClick`），而不是让其传播并破坏一个游戏动作。
 - 用简短的 `//` 注释标注非显而易见的决策；公共 API 含义依靠 XML 文档注释表达，而不是逐行叙述语句。
 
@@ -110,6 +116,6 @@
 - [ ] 公共 API 有 XML 文档注释（与文件语言一致）
 - [ ] 新修改器遵循 `Pipeline` / `Multiplicative` / `Addictive` 三件套约定
 - [ ] 新钩子已接入 `IPlusHooks`、`PlusHooks` 和对应的 `*Model`
-- [ ] 无 `Console` 日志；使用 `MainFile.Logger` / `Log.*`
+- [ ] 无 `Console` 日志；使用 `GD.Print` / `GD.PrintErr`，带 `[UltraLib]` 标签且内容中英双语
 - [ ] 没有硬编码新的面向用户字符串——同时为 `eng` 和 `zhs` 添加本地化键
 - [ ] 构建通过；如有需要已提升 `UltraLib.json` 版本

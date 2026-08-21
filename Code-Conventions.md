@@ -71,7 +71,13 @@ The hook system is the core extension point. Understand these pieces before writ
 
 ## 6. Logging & error handling
 
-- Use the library logger (`MainFile.Logger`) or `Log.*` for diagnostics. **Do not** use `Console.WriteLine` in shipped code.
+- **Use Godot's native logging** — `GD.Print` / `GD.PrintErr` / `GD.PrintPush` — for diagnostics. This writes straight to the Godot console and is visible in-game for quick review (e.g. `GD.PrintErr` marks a "ERR" line you can spot in the game UI). **Do not** use `Console.WriteLine` in shipped code.
+- **Every log line must start with the `[UltraLib]` tag** so messages can be filtered and attributed to this mod, e.g. `GD.PrintErr($"[UltraLib] ...")`.
+- **Log messages must be bilingual (EN + 中文)** so the same log line is readable by both English and Chinese speakers, e.g.:
+  ```csharp
+  GD.PrintErr($"[UltraLib] [{cardModel.Id}] 渲染出空白，请检查资源路径 / render produced blank image, check resource path");
+  GD.Print($"[UltraLib] [{cardModel.Id}] 保存成功 / save succeeded");
+  ```
 - Prefer safe dispatch: hook code that can throw should be caught and logged (see `Plus_TriggerRelicRightClick`), not allowed to propagate and break a game action.
 - Annotate intent with short `//` comments for non-obvious decisions; rely on XML doc comments for public API meaning instead of narrating statements.
 
@@ -110,6 +116,6 @@ The hook system is the core extension point. Understand these pieces before writ
 - [ ] Public API has XML doc comments (consistent language with the file)
 - [ ] New modifiers follow the `Pipeline` / `Multiplicative` / `Addictive` trio convention
 - [ ] New hooks wired into `IPlusHooks`, `PlusHooks`, and the relevant `*Model`
-- [ ] No `Console` logging; uses `MainFile.Logger` / `Log.*`
+- [ ] No `Console` logging; uses `GD.Print` / `GD.PrintErr` with the `[UltraLib]` tag and bilingual text
 - [ ] No new user-facing strings hardcoded — localization keys added to both `eng` and `zhs`
 - [ ] Build passes; `UltraLib.json` version bumped if needed
