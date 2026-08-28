@@ -53,7 +53,7 @@ key = (condition, effect)
 | `when_drawn` | 抽到时立即触发（`TriggersOnDraw`） | — |
 | `lose_hp` | 代价型：先失去值点生命，随后恒满足 | 1~8 |
 
-## 4. 内置效果（44 个）
+## 4. 内置效果（45 个）
 
 **伤害 / 攻击**
 | Id | 效果 | 范围 |
@@ -115,6 +115,7 @@ key = (condition, effect)
 | `draw` | 抽牌 | 1~3 |
 | `summon` | 召唤 | 2~20 |
 | `channel_orb` | 充能 | 1~4 |
+| `use_random_potion` | 随机生成药水并<b>直接使用</b>（直接调用药水最终效果，不入槽） | 1~3 |
 
 **固定牌自动打出（标记接口 IAutoPlayCardEffect）**
 | Id | 效果 |
