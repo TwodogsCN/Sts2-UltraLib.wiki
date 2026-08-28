@@ -11,6 +11,7 @@
 - [Development Workflow](Development-Workflow) / [开发流程规范（中文）](Development-Workflow.zh-CN)
 
 **功能指南 / Guides**
+- [Error Trainer](Error-Trainer) / [错误内容生成体系](Error-Trainer.zh-CN)
 - [Hook System](Hook-System) / [钩子系统](Hook-System.zh-CN)
 - [Utils Helper](Utils) / [工具辅助类](Utils.zh-CN)
 
