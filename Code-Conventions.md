@@ -10,10 +10,12 @@ The conventions below are distilled from the existing codebase so new code stays
 
 ## Wiki / Documentation link conventions (链接规范)
 
+These apply when writing online documentation and Wiki pages (they also apply to [Development-Workflow](Development-Workflow) and API guides):
+
 - **Language switcher** at the top of each page uses the `[English](Page) · [中文](Page.zh-CN)` format.
 - **Navigation links** (sidebar, home index, cross-references) pair both languages on one line with `/`:
   `- [Utils Helper](Utils) / [工具辅助类](Utils.zh-CN)`
-- Links point to the **Wiki page name** (no `.md` suffix, hyphens for spaces, e.g. `Code-Conventions`, `Hook-System`).
+- In the **GitHub Wiki**, links point to the **Wiki page name** (no `.md` suffix, hyphens for spaces, e.g. `Code-Conventions`, `Hook-System`). In the **repository `docs/`**, links keep the `.md` suffix since they target repo files.
 
 ---
 
@@ -67,6 +69,12 @@ The hook system is the core extension point. Understand these pieces before writ
 - Place patches in `Hook/HookPatches/` (or `Base/Patches/`, `Variables/VariablePatches/` when they belong to that subsystem).
 - Patch classes are **static classes annotated with `[HarmonyPatch]`** and are auto-applied by `MainFile.Initialize()` via `PatchAll` on the assembly.
 - A failing patch must **never** crash the mod. Wrap risky patch application/bodies so failures log a warning (see `MainFile.Initialize`).
+- **Consider assembly load timing.** `PatchAll` only sees assemblies loaded *at the moment it runs*. UltraLib loads before content mods, so anything that dynamically scans assemblies (e.g. `TargetMethods()` over `AppDomain.CurrentDomain.GetAssemblies()` looking for subclasses of a game type) will miss types from mods loaded later — those hooks would silently never fire. If a patch must discover mod-defined types:
+  - Subscribe to `AppDomain.CurrentDomain.AssemblyLoad` **before** `PatchAll` (see `LateOrbPatchHelper` in `Hook/HookPatches/OrbHooksPatches.cs`), and re-run discovery on each loaded assembly.
+  - Keep a `HashSet<MethodBase>` of already-patched methods shared by both the initial `TargetMethods()` scan and the late path, and **only `yield`/patch when `Add` returns true** — this prevents double-patching the same method when the two paths overlap.
+  - Do **not** scan `System` / `mscorlib` / `Steamworks` / `Godot` / `Unity` assemblies.
+  - Guard `GetTypes()` against `ReflectionTypeLoadException` (use `e.Types.Where(t => t != null)`).
+  - Note: patches targeting fixed game types (e.g. `[HarmonyPatch(typeof(CardModel), ...)]`) are unaffected and need no late-patch machinery.
 - Patch methods that forward into the hook system should call the matching `Plus_Trigger…` / `Plus_…` dispatcher.
 
 ## 6. Logging & error handling
@@ -78,21 +86,21 @@ The hook system is the core extension point. Understand these pieces before writ
   GD.PrintErr($"[UltraLib] [{cardModel.Id}] 渲染出空白，请检查资源路径 / render produced blank image, check resource path");
   GD.Print($"[UltraLib] [{cardModel.Id}] 保存成功 / save succeeded");
   ```
-- Prefer safe dispatch: hook code that can throw should be caught and logged (see `Plus_TriggerRelicRightClick`), not allowed to propagate and break a game action.
+- Prefer safe dispatch: hook code that can throw should be caught and logged, not allowed to propagate and break a game action.
 - Annotate intent with short `//` comments for non-obvious decisions; rely on XML doc comments for public API meaning instead of narrating statements.
 
 ## 7. Documentation comments
 
 - **All public API members** get `/// <summary>` XML doc comments. The existing code comments are in Chinese; keep the same language when editing existing files, and choose one language and stay consistent within each file.
-- **New functionality (new public types / methods / hooks / helpers) must ship with a bilingual `<summary>`** explaining its purpose and usage — provide both an English and a 简体中文 description, e.g.:
+- **New functionality (new public types / methods / hooks / helpers) must ship with a bilingual `<summary>`** explaining its purpose and usage. The canonical bilingual layout is **English in `<summary>` + 简体中文 in an adjacent `<remarks>`**, e.g.:
   ```csharp
   /// <summary>
-  /// Channels an orb of the given type for the player.
+  /// Generate an image of a card and save it to the specified path.
   /// </summary>
   /// <remarks>
-  /// 为玩家生成一个指定类型的充能球。
+  /// 生成一个卡牌的图像并保存到指定路径。
   /// </remarks>
-  public static async Task<T?> Channel<T>(...) where T : OrbModel => ...;
+  public static async Task<Error> RenderCardToImage(CardModel cardModel, string savePath = "");
   ```
   This feeds the bilingual Wiki/API docs and the CHM reference, keeping generated/foreign documentation consistent without a second translation pass.
 - Use `<para>`, `<list type="bullet">`, `<see cref="…"/>`, and `<c>…</c>` tags where they add clarity (see `MainFile.cs`).
@@ -109,7 +117,21 @@ The hook system is the core extension point. Understand these pieces before writ
 - Keep `UltraLib.json` in sync: bump `version` for releases; add/update `dependencies` (currently requires `BaseLib >= 3.3.0`).
 - Keep `ModId` constant in `MainFile.cs` equal to the manifest `id` (`UltraLib`) — it is used for the Harmony instance and log prefix.
 
-## 10. Pull request checklist
+## 10. Error Trainer effect conventions
+
+These conventions apply to the random Error content system (`Base/ErrorTrainer/`):
+
+- **Location & registration**: each effect is one file / one sealed class in `Base/ErrorTrainer/Samples/Effects/` implementing `IErrorEffect` (or the marker interfaces `IAutoPlayCardEffect` / `IGenerateCardEffect`), and must be registered in `ErrorCardSamples.RegisterAll()` via `ErrorRegistry.RegisterEffect(new XxxEffect())`. Effect `Id`s are unique lowercase-with-underscores (e.g. `gain_temp_focus`).
+- **Value ranges**: declare `ValueRange => (min, max)`; the combo generator rolls a per-card value at generation time (saved with the run), and the effect receives it through the `value` parameter — never read a fixed constant from inside the effect.
+- **Round before applying (取整约定)**: any value applied to game numbers (power stacks, card counts, …) MUST be rounded first with `Math.Round(value ?? default, MidpointRounding.AwayFromZero)`:
+  - Temporary powers (`TemporaryXxxPower` family) apply a fresh instance via `SetAmount((int)amount)` (truncating), while the `AfterPowerAmountChanged` broadcast carries the un-truncated decimal. With a fractional amount the guard `amount != base.Amount` misfires and the inner stat (Focus / Strength / Dexterity) is synced a **second** time — a fresh application doubles. Integer amounts never hit this (game cards always use integers).
+  - Regular powers silently truncate fractional stacks, so displayed stacks would differ from the key's value.
+- **Random sources**: pick the RNG by semantics — combat choices (random targets) use `player.RunState.Rng.CombatCardSelection`; card-reward-style rolls use `player.PlayerRng.Rewards`; combat generation uses `RunState.Rng.CombatXxxGeneration`. Matching the game's own RNG slots keeps save / multiplayer determinism.
+- **Fixed-card generation** (`IGenerateCardEffect`): the default picker draws from the Token card pool and only accepts `CardType.Attack / Skill / Power` — placeholder cards (Status / Curse / Quest / None) and Error Cards themselves are excluded. Custom pickers override `SelectFixedCardId(player, rng)`; returning `null` falls back to the default.
+- **Save/load**: per-card custom data is persisted with `[SavedProperty]` properties and restored in `AfterDeserialized()` (see the `ErrorCardModel` pattern: `ErrorComboSaveData`, `ArtSeed`, `SavedCardType`, `SavedCost`). Do **not** use `SaveIfNotPropertyDefault` on `CardModel` subclasses — its `Activator.CreateInstance` default-probe re-triggers ModelDb registration and throws; use plain `[SavedProperty]` and guarantee values on mutable instances.
+- Marker interfaces need no `Apply` logic — `ErrorKey` routes their trigger branches (`AutoPlayFixedCard` / `GenerateCardsToHand`).
+
+## 11. Pull request checklist
 
 - [ ] Namespace = folder path; one public type per file
 - [ ] `Plus` prefix for new base models/helpers; `_camelCase` private fields
@@ -118,4 +140,5 @@ The hook system is the core extension point. Understand these pieces before writ
 - [ ] New hooks wired into `IPlusHooks`, `PlusHooks`, and the relevant `*Model`
 - [ ] No `Console` logging; uses `GD.Print` / `GD.PrintErr` with the `[UltraLib]` tag and bilingual text
 - [ ] No new user-facing strings hardcoded — localization keys added to both `eng` and `zhs`
+- [ ] New effects registered in `ErrorCardSamples.RegisterAll()`; values rounded with `Math.Round(..., AwayFromZero)` before applying
 - [ ] Build passes; `UltraLib.json` version bumped if needed

@@ -10,10 +10,12 @@
 
 ## Wiki / 文档链接规范（link conventions）
 
+这些规范在编写在线文档和 Wiki 页面时适用（同样适用于 [Development-Workflow](Development-Workflow.zh-CN) 与 API 指南）：
+
 - 每个页面顶部的**语言切换**用 `[English](页面) · [中文](页面.zh-CN)` 格式。
 - **导航链接**（侧边栏、首页索引、交叉引用）在同一行用 `/` 配对中英两种语言：
   `- [Utils Helper](Utils) / [工具辅助类](Utils.zh-CN)`
-- 链接指向 **Wiki 页面名**（不加 `.md` 后缀，空格用连字符代替，如 `Code-Conventions`、`Hook-System`）。
+- 在 **GitHub Wiki** 中，链接指向 **Wiki 页面名**（不加 `.md` 后缀，空格用连字符代替，如 `Code-Conventions`、`Hook-System`）。在**仓库 `docs/`** 中，链接保留 `.md` 后缀，因为它们指向仓库文件。
 
 ---
 
@@ -67,6 +69,12 @@
 - 将补丁放在 `Hook/HookPatches/`（属于相应子系统时放在 `Base/Patches/`、`Variables/VariablePatches/`）。
 - 补丁类是**标注了 `[HarmonyPatch]` 的静态类**，由 `MainFile.Initialize()` 通过 `PatchAll` 对程序集自动应用。
 - 失败的补丁**绝不能**让模组崩溃。对可能存在风险的补丁应用/方法体做包裹处理，使失败时只记录警告（参见 `MainFile.Initialize`）。
+- **要考虑程序集加载时机。** `PatchAll` 只能看到它运行那一刻已加载的程序集。UltraLib 先于内容模组加载，因此任何动态扫描程序集的补丁（例如用 `TargetMethods()` 遍历 `AppDomain.CurrentDomain.GetAssemblies()` 查找某游戏类型的子类）都会漏掉后加载模组中的类型——那些钩子会永远静默不触发。若补丁必须发现模组自定义类型：
+  - 在 `PatchAll` **之前**订阅 `AppDomain.CurrentDomain.AssemblyLoad`（参见 `Hook/HookPatches/OrbHooksPatches.cs` 的 `LateOrbPatchHelper`），并在每个程序集加载时重新执行发现逻辑。
+  - 用 `HashSet<MethodBase>` 记录已打过补丁的方法，初始 `TargetMethods()` 扫描与延迟路径共用同一集合，并且**仅在 `Add` 返回 true 时才 `yield`/打补丁**——避免两条路径重叠时对同一方法重复打补丁。
+  - **不要**扫描 `System` / `mscorlib` / `Steamworks` / `Godot` / `Unity` 程序集。
+  - 对 `GetTypes()` 要防护 `ReflectionTypeLoadException`（用 `e.Types.Where(t => t != null)`）。
+  - 注意：目标是固定游戏类型的补丁（如 `[HarmonyPatch(typeof(CardModel), ...)]`）不受影响，无需延迟补丁机制。
 - 转发到钩子系统的补丁方法应调用对应的 `Plus_Trigger…` / `Plus_…` 分发器。
 
 ## 6. 日志与错误处理
@@ -78,21 +86,21 @@
   GD.PrintErr($"[UltraLib] [{cardModel.Id}] 渲染出空白，请检查资源路径 / render produced blank image, check resource path");
   GD.Print($"[UltraLib] [{cardModel.Id}] 保存成功 / save succeeded");
   ```
-- 优先使用安全分发：可能抛异常的钩子代码应被捕获并记录日志（参见 `Plus_TriggerRelicRightClick`），而不是让其传播并破坏一个游戏动作。
+- 优先使用安全分发：可能抛异常的钩子代码应被捕获并记录日志，而不是让其传播并破坏一个游戏动作。
 - 用简短的 `//` 注释标注非显而易见的决策；公共 API 含义依靠 XML 文档注释表达，而不是逐行叙述语句。
 
 ## 7. 文档注释
 
 - **所有公共 API 成员**都要有 `/// <summary>` XML 文档注释。现有代码注释为中文；编辑既有文件时保持同一种语言，并在每个文件内保持语言一致。
-- **新增功能（新的公共类型 / 方法 / 钩子 / 辅助类）必须带双语的 `<summary>`** 说明其用途和用法——同时提供英文与简体中文描述，例如：
+- **新增功能（新的公共类型 / 方法 / 钩子 / 辅助类）必须带双语的 `<summary>`** 说明其用途和用法。标准双语布局为**英文放在 `<summary>`，简体中文放在紧邻的 `<remarks>`**，例如：
   ```csharp
   /// <summary>
-  /// Channels an orb of the given type for the player.
+  /// Generate an image of a card and save it to the specified path.
   /// </summary>
   /// <remarks>
-  /// 为玩家生成一个指定类型的充能球。
+  /// 生成一个卡牌的图像并保存到指定路径。
   /// </remarks>
-  public static async Task<T?> Channel<T>(...) where T : OrbModel => ...;
+  public static async Task<Error> RenderCardToImage(CardModel cardModel, string savePath = "");
   ```
   这样能直接喂给双语的 Wiki/API 文档与 CHM 参考，无需二次翻译，保持一致。
 - 在能增加清晰度的地方使用 `<para>`、`<list type="bullet">`、`<see cref="…"/>`、`<c>…</c>` 等标签（参见 `MainFile.cs`）。
@@ -109,13 +117,28 @@
 - 保持 `UltraLib.json` 同步：发布时提升 `version`；新增/更新 `dependencies`（目前要求 `BaseLib >= 3.3.0`）。
 - 保持 `MainFile.cs` 中的 `ModId` 常量与清单 `id`（`UltraLib`）一致——它用于 Harmony 实例与日志前缀。
 
-## 10. Pull Request 检查清单
+## 10. Error Trainer 效果开发约定
+
+以下约定适用于随机错误内容体系（`Base/ErrorTrainer/`）：
+
+- **位置与注册**：每个效果一个文件 / 一个密封类，位于 `Base/ErrorTrainer/Samples/Effects/`，实现 `IErrorEffect`（或标记接口 `IAutoPlayCardEffect` / `IGenerateCardEffect`）；必须通过 `ErrorRegistry.RegisterEffect(new XxxEffect())` 在 `ErrorCardSamples.RegisterAll()` 中注册。效果 `Id` 唯一、小写下划线（如 `gain_temp_focus`）。
+- **值范围**：声明 `ValueRange => (min, max)`；组合生成时每张卡独立随机一个值（随存档保存），效果通过 `value` 参数接收——不要在效果内部读固定常量。
+- **取整约定**：应用到游戏数值（power 层数、张数等）的值必须先用 `Math.Round(value ?? default, MidpointRounding.AwayFromZero)` 取整：
+  - 临时 power（`TemporaryXxxPower` 系）首次应用时游戏内部 `SetAmount((int)amount)` 截断层数，而 `AfterPowerAmountChanged` 广播携带未截断的小数值——小数时「变化量 != 当前层数」判定误触发，内部属性（集中/力量/敏捷）被<b>第二次</b>同步，新应用即双倍。整数层数不会触发（游戏卡全部用整数）。
+  - 普通 power 的小数层数会被静默截断，显示与词条值不一致。
+- **随机源**：按语义选择 RNG——战斗内选择（随机目标）用 `player.RunState.Rng.CombatCardSelection`；卡牌奖励类随机用 `player.PlayerRng.Rewards`；战斗生成类用 `RunState.Rng.CombatXxxGeneration`。与游戏自身 RNG 槽位一致可保证存档 / 联机确定性。
+- **生成固定牌**（`IGenerateCardEffect`）：默认选牌从 Token 卡池抽取，且<b>只接受攻击 / 技能 / 能力三类</b>（排除 Status / Curse / Quest / None 占位卡与 Error Card 自身）。自定义选牌覆写 `SelectFixedCardId(player, rng)`，返回 null 回退默认。
+- **存档**：卡牌自定义数据用 `[SavedProperty]` 属性持久化，在 `AfterDeserialized()` 中恢复（参见 `ErrorCardModel` 的 `ErrorComboSaveData` / `ArtSeed` / `SavedCardType` / `SavedCost` 模式）。<b>不要</b>在 `CardModel` 子类上用 `SaveIfNotPropertyDefault`——其 `Activator.CreateInstance` 默认值探测会重新触发 ModelDb 注册并抛异常；用普通 `[SavedProperty]` 并保证 mutable 实例上有值。
+- 标记接口无需实现 `Apply` 逻辑——`ErrorKey` 负责路由其触发分支（`AutoPlayFixedCard` / `GenerateCardsToHand`）。
+
+## 11. Pull Request 检查清单
 
 - [ ] 命名空间 = 文件夹路径；每文件一个公共类型
 - [ ] 新基类模型/辅助使用 `Plus` 前缀；私有字段使用 `_camelCase`
 - [ ] 公共 API 有 XML 文档注释（与文件语言一致）
 - [ ] 新修改器遵循 `Pipeline` / `Multiplicative` / `Addictive` 三件套约定
 - [ ] 新钩子已接入 `IPlusHooks`、`PlusHooks` 和对应的 `*Model`
-- [ ] 无 `Console` 日志；使用 `GD.Print` / `GD.PrintErr`，带 `[UltraLib]` 标签且内容中英双语
+- [ ] 无 `Console` 日志；使用带 `[UltraLib]` 标签的 `GD.Print` / `GD.PrintErr` 并中英双语
 - [ ] 没有硬编码新的面向用户字符串——同时为 `eng` 和 `zhs` 添加本地化键
+- [ ] 新效果已在 `ErrorCardSamples.RegisterAll()` 注册；数值应用前用 `Math.Round(..., AwayFromZero)` 取整
 - [ ] 构建通过；如有需要已提升 `UltraLib.json` 版本
