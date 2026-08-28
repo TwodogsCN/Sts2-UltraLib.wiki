@@ -53,7 +53,7 @@ key = (condition, effect)
 | `when_drawn` | Fires immediately on draw (`TriggersOnDraw`) | — |
 | `lose_hp` | Cost-type: lose HP (value) first, then always satisfied | 1~8 |
 
-## 4. Built-in effects (45)
+## 4. Built-in effects (44)
 
 **Damage / attack**
 | Id | Effect | Range |
@@ -115,7 +115,6 @@ key = (condition, effect)
 | `draw` | Draw cards | 1~3 |
 | `summon` | Summon | 2~20 |
 | `channel_orb` | Channel orbs | 1~4 |
-| `use_random_potion` | Create and immediately USE random potions (not into the potion slot) | 1~3 |
 
 **Fixed-card auto-play (marker interface)**
 | Id | Effect | Range |
