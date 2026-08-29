@@ -2,7 +2,7 @@
 
 [English](Error-Trainer) · [中文](Error-Trainer.zh-CN)
 
-**`Base/ErrorTrainer`** is UltraLib's **random Error-content generation system**: it assembles random combinations of "condition + effect" keys into Error Cards with randomized effects, stitched card art, garbled titles/descriptions, and randomized type/cost. The same key system is designed to be reused later for Error Relics and Error Powers.
+**`Base/ErrorTrainer`** is UltraLib's **random Error-content generation system**: it assembles random combinations of "condition + effect" keys into Error Cards with randomized effects, stitched card art, garbled titles/descriptions, and randomized type/rarity/cost. The same key system is designed to be reused later for Error Relics and Error Powers.
 
 ---
 
@@ -259,6 +259,7 @@ Everything is saved through the game's `[SavedProperty]` system on the **mutable
 | `ArtSeed` | Seed for rebuilding the stitched art (`ErrorCardFactory.RebuildArt` is seed-driven) |
 | `GeneratedTitle` / `GeneratedDescription` | Garbled texts |
 | `SavedCardType` | Randomized type (Attack / Skill / Power, stored as int) |
+| `SavedRarity` | Randomized rarity (Common / Uncommon / Rare, stored as int) |
 | `SavedCost` | Randomized base cost (0~3) |
 
 Restore chain (`ErrorCardModel.AfterDeserialized`, in order):

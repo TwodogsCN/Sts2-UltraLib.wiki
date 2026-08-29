@@ -2,7 +2,7 @@
 
 [English](Error-Trainer) · [中文](Error-Trainer.zh-CN)
 
-**`Base/ErrorTrainer`** 是 UltraLib 的**随机错误内容生成体系**：以「条件 + 效果」词条为单位，随机组合出带有随机效果、随机卡面、乱码标题/描述、随机类型与费用的错误卡牌（Error Card）。同一套词条体系未来可复用于错误遗物（Error Relic）与错误能力（Error Power）。
+**`Base/ErrorTrainer`** 是 UltraLib 的**随机错误内容生成体系**：以「条件 + 效果」词条为单位，随机组合出带有随机效果、随机卡面、乱码标题/描述、随机类型、品质与费用的错误卡牌（Error Card）。同一套词条体系未来可复用于错误遗物（Error Relic）与错误能力（Error Power）。
 
 ---
 
@@ -261,6 +261,7 @@ Error Card 的所有随机数据都通过 `[SavedProperty]` 属性随存档保�
 | `ArtSeed` | 卡面重建种子（同种子重建完全一致的拼贴卡面） |
 | `GeneratedTitle` / `GeneratedDescription` | 乱码标题/描述（直接恢复，无需重建） |
 | `SavedCardType` | 随机化的卡牌类型（Attack/Skill/Power，int） |
+| `SavedRarity` | 随机化的卡牌品质（Common/Uncommon/Rare，int） |
 | `SavedCost` | 随机化的基础费用（0~3） |
 
 ### 9.2 词条序列化格式
@@ -300,7 +301,7 @@ protected override void AfterDeserialized()
 ## 11. 生成入口
 
 ```csharp
-// 战斗内（同时生成卡面/文本/随机类型与费用）：
+// 战斗内（同时生成卡面/文本/随机类型、品质与费用）：
 CardModel card = ErrorCardFactory.CreateRandomErrorCard(player, combatState);
 
 // 战斗外（奖励、事件、遗物）：
