@@ -138,6 +138,8 @@ key = (condition, effect)
   - Regular powers silently truncate fractional stacks, so displayed stacks would differ from the key's value.
 - **RNG slots by semantics**: combat choices (random targets) use `player.RunState.Rng.CombatCardSelection`; card-reward-style rolls use `player.PlayerRng.Rewards`; combat generation uses `RunState.Rng.CombatXxxGeneration` (potions, orbs…). Matching the game's own slots keeps save / multiplayer determinism.
 
+- **Selection weight (1~100)**: conditions/effects declare `Weight` (default 50, 0 = never picked). The generator picks per key by weighted sampling (probability = weight / remaining-pool weight sum), keeping each pool unique until exhausted (then it resets, allowing repeats).
+
 ## 6. Implementing a condition
 
 Implement `IErrorCondition`:

@@ -137,6 +137,8 @@ key = (condition, effect)
   - 临时 power（`TemporaryXxxPower` 系）首次应用时，游戏内部 `SetAmount((int)amount)` 截断层数，而 `AfterPowerAmountChanged` 广播携带未截断的小数值——小数时「变化量 != 当前层数」判定误触发，内部属性（集中/力量/敏捷）被<b>第二次</b>同步，新应用即双倍。整数层数不会触发（游戏卡全用整数）。
   - 普通 power 的小数层数会被静默截断，显示与词条值不一致。
 
+- **权重（1~100）**：条件/效果声明 `Weight`（默认 50，0 = 不参与随机）。生成器对每个词条按权重加权抽取（概率 = 权重 / 剩余池权重和），池内不重复、耗尽后循环。
+
 ## 6. 条件实现（IErrorCondition）
 
 ```csharp

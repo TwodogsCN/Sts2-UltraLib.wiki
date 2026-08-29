@@ -122,7 +122,8 @@
 以下约定适用于随机错误内容体系（`Base/ErrorTrainer/`）：
 
 - **位置与注册**：每个效果一个文件 / 一个密封类，位于 `Base/ErrorTrainer/Samples/Effects/`，实现 `IErrorEffect`（或标记接口 `IAutoPlayCardEffect` / `IGenerateCardEffect`）；必须通过 `ErrorRegistry.RegisterEffect(new XxxEffect())` 在 `ErrorCardSamples.RegisterAll()` 中注册。效果 `Id` 唯一、小写下划线（如 `gain_temp_focus`）。
-- **值范围**：声明 `ValueRange => (min, max)`；组合生成时每张卡独立随机一个值（随存档保存），效果通过 `value` 参数接收——不要在效果内部读固定常量。
+- **值范围**：声明 `ValueRange => (min, max)`；
+- **权重**：条件/效果声明 `Weight => 1~100`（默认 50，0 = 不参与随机）——生成器按权重加权抽样（池内不重复、耗尽后循环）。组合生成时每张卡独立随机一个值（随存档保存），效果通过 `value` 参数接收——不要在效果内部读固定常量。
 - **取整约定**：应用到游戏数值（power 层数、张数等）的值必须先用 `Math.Round(value ?? default, MidpointRounding.AwayFromZero)` 取整：
   - 临时 power（`TemporaryXxxPower` 系）首次应用时游戏内部 `SetAmount((int)amount)` 截断层数，而 `AfterPowerAmountChanged` 广播携带未截断的小数值——小数时「变化量 != 当前层数」判定误触发，内部属性（集中/力量/敏捷）被<b>第二次</b>同步，新应用即双倍。整数层数不会触发（游戏卡全部用整数）。
   - 普通 power 的小数层数会被静默截断，显示与词条值不一致。
