@@ -136,7 +136,7 @@ key = (condition, effect)
 - **Round before applying (取整约定)**: any value applied to game numbers MUST be rounded first with `Math.Round(value ?? default, MidpointRounding.AwayFromZero)`:
   - Temporary powers (`TemporaryXxxPower` family) apply a fresh instance via `SetAmount((int)amount)` (truncating) while the `AfterPowerAmountChanged` broadcast carries the un-truncated decimal — a fractional amount makes the `amount != base.Amount` guard misfire and the inner stat (Focus / Strength / Dexterity) is synced a **second** time (fresh application doubles). Integer amounts never hit this.
   - Regular powers silently truncate fractional stacks, so displayed stacks would differ from the key's value.
-- **RNG slots by semantics**: combat choices (random targets) use `player.RunState.Rng.CombatCardSelection`; card-reward-style rolls use `player.PlayerRng.Rewards`; combat generation uses `RunState.Rng.CombatXxxGeneration` (potions, orbs…). Matching the game's own slots keeps save / multiplayer determinism.
+- **RNG slots by semantics**: combat-time randomness inside effects (random targets, hit counts, …) MUST use `player.RunState.Rng.CombatCardSelection` (or another `RunState.Rng.CombatXxx` slot) — **NOT** `player.PlayerRng.Rewards` (the CardReward RNG), which is reserved for card-reward-style generation (combo generation, fixed-card picking). Matching the game's own slots keeps save / multiplayer determinism.
 
 - **Selection weight (1~100)**: conditions/effects declare `Weight` (default 50, 0 = never picked). The generator picks per key by weighted sampling (probability = weight / remaining-pool weight sum), keeping each pool unique until exhausted (then it resets, allowing repeats).
 

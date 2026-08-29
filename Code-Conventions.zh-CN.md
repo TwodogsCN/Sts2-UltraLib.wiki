@@ -127,7 +127,7 @@
 - **取整约定**：应用到游戏数值（power 层数、张数等）的值必须先用 `Math.Round(value ?? default, MidpointRounding.AwayFromZero)` 取整：
   - 临时 power（`TemporaryXxxPower` 系）首次应用时游戏内部 `SetAmount((int)amount)` 截断层数，而 `AfterPowerAmountChanged` 广播携带未截断的小数值——小数时「变化量 != 当前层数」判定误触发，内部属性（集中/力量/敏捷）被<b>第二次</b>同步，新应用即双倍。整数层数不会触发（游戏卡全部用整数）。
   - 普通 power 的小数层数会被静默截断，显示与词条值不一致。
-- **随机源**：按语义选择 RNG——战斗内选择（随机目标）用 `player.RunState.Rng.CombatCardSelection`；卡牌奖励类随机用 `player.PlayerRng.Rewards`；战斗生成类用 `RunState.Rng.CombatXxxGeneration`。与游戏自身 RNG 槽位一致可保证存档 / 联机确定性。
+- **随机源**：按语义选择 RNG——战斗内效果随机<b>必须</b>用 `RunState.Rng.CombatXxx` 槽位（如 `CombatCardSelection`），<b>禁止</b>用 `PlayerRng.Rewards`（CardReward RNG 只用于卡牌奖励类生成：组合装配、固定牌选取）。与游戏自身 RNG 槽位一致可保证存档 / 联机确定性。
 - **生成固定牌**（`IGenerateCardEffect`）：默认选牌从 Token 卡池抽取，且<b>只接受攻击 / 技能 / 能力三类</b>（排除 Status / Curse / Quest / None 占位卡与 Error Card 自身）。自定义选牌覆写 `SelectFixedCardId(player, rng)`，返回 null 回退默认。
 - **存档**：卡牌自定义数据用 `[SavedProperty]` 属性持久化，在 `AfterDeserialized()` 中恢复（参见 `ErrorCardModel` 的 `ErrorComboSaveData` / `ArtSeed` / `SavedCardType` / `SavedCost` 模式）。<b>不要</b>在 `CardModel` 子类上用 `SaveIfNotPropertyDefault`——其 `Activator.CreateInstance` 默认值探测会重新触发 ModelDb 注册并抛异常；用普通 `[SavedProperty]` 并保证 mutable 实例上有值。
 - 标记接口无需实现 `Apply` 逻辑——`ErrorKey` 负责路由其触发分支（`AutoPlayFixedCard` / `GenerateCardsToHand`）。
